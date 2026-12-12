@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candidate Login — PulseHire</title>
+  <link rel="stylesheet" href="/static/css/neon.css" />
+  <style>
+    .auth-wrap {
+      min-height: calc(100vh - 76px);
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+    .auth-card {
+      width: min(520px, 100%);
+      padding: 30px;
+    }
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      background: rgba(6, 9, 20, 0.85);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 18px 0 22px;
+    }
+    .auth-switch button {
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-switch button.active {
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--neon-cyan);
+      box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-orb">⚡</span>
+        <span>Pulse<span class="text-gradient-cyan">Hire</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/login/recruiter" class="btn btn-ghost btn-sm">Recruiter Login →</a>
+        <a href="/login/admin" class="btn btn-ghost btn-sm">Admin Portal →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="glass-card neon-border-cyan auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="pill pill-cyan">CANDIDATE PORTAL</span>
+        <span class="pill pill-emerald">🔐 E2EE Enabled</span>
+      </div>
+      <h1 style="font-size:1.75rem; margin-top:12px;">Unlock Your Momentum</h1>
+      <p style="color:var(--text-secondary); font-size:0.88rem;">
+        Your password locally unwraps your ECDH P-256 private key &amp; career vault.
+      </p>
+
+      <div class="auth-switch">
+        <button type="button" id="mode-login" class="active">Sign In</button>
+        <button type="button" id="mode-register">Create Candidate Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form">
+        <div class="field">
+          <label>Candidate Email</label>
+          <input type="email" id="login-email" required placeholder="hamza@candidate.pk" />
+        </div>
+        <div class="field">
+          <label>Password (also unlocks E2EE Vault)</label>
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-cyan" style="width:100%; margin-top:6px;" id="login-btn">
+          ⚡ Sign In &amp; Unlock E2EE Keys
+        </button>
+
+        <div style="margin-top:16px; padding:12px; border-radius:12px; background:rgba(0,240,255,0.06); border:1px dashed rgba(0,240,255,0.28); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="font-size:0.78rem; color:var(--text-secondary);">
+            <strong>Demo Candidate (Hamza Tariq):</strong><br />
+            <span class="mono">hamza@candidate.pk</span> / <span class="mono">Candidate@2026</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="demo-fill-btn">Quick Demo Login</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" required placeholder="Saad Mansoor" />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="reg-email" required placeholder="saad@dev.pk" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Password (min 6 chars)</label>
+            <input type="password" id="reg-password" required minlength="6" placeholder="Create strong password" />
+          </div>
+          <div class="field">
+            <label>Headline</label>
+            <input type="text" id="reg-headline" placeholder="Full-Stack Engineer" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Work Mode</label>
+            <select id="reg-mode">
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Onsite">Onsite</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Min Salary (PKR/mo)</label>
+            <input type="number" id="reg-sal-min" value="350000" step="25000" />
+          </div>
+          <div class="field">
+            <label>Years Exp</label>
+            <input type="number" id="reg-exp" value="4" step="0.5" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Select Top Skills (Powers Best-Fit Engine)</label>
+          <div id="reg-skills" class="chip-wrap"></div>
+        </div>
+        <button type="submit" class="btn btn-cyan" style="width:100%;" id="reg-btn">
+          🔐 Generate E2EE Keys &amp; Launch Dashboard
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import { apiRequest, saveSession, showToast } from "/static/js/api.js";
+    import { generateUserE2EEBundle, unlockUserKeys } from "/static/js/crypto.js";
+
+    const PRESET_SKILLS = ["Python", "FastAPI", "JavaScript", "TypeScript", "React", "PostgreSQL", "Docker", "Kubernetes", "LLM APIs", "CSS", "System Design", "AWS"];
+    const picked = new Set(["Python", "JavaScript", "React"]);
+
+    const loginForm = document.getElementById("login-form");
+    const regForm = document.getElementById("register-form");
+    const btnLoginMode = document.getElementById("mode-login");
+    const btnRegMode = document.getElementById("mode-register");
+
+    function renderSkills() {
+      const box = document.getElementById("reg-skills");
+      box.innerHTML = PRESET_SKILLS.map(
+        (s) => `<button type="button" class="chip selectable ${picked.has(s) ? "active" : ""}" data-s="${s}">${s}</button>`
+      ).join("");
+      box.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          const s = b.dataset.s;
+          if (picked.has(s)) picked.delete(s);
+          else picked.add(s);
+          renderSkills();
+        });
+      });
+    }
+    renderSkills();
+
+    btnLoginMode.onclick = () => {
+      btnLoginMode.classList.add("active");
+      btnRegMode.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      regForm.classList.add("hidden");
+    };
+    btnRegMode.onclick = () => {
+      btnRegMode.classList.add("active");
+      btnLoginMode.classList.remove("active");
+      regForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    };
+
+    async function doLogin(email, password) {
+      const btn = document.getElementById("login-btn");
+      btn.disabled = true;
+      btn.textContent = "Deriving Keys & Authenticating...";
+      try {
+        const res = await apiRequest("/api/auth/candidate/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        await unlockUserKeys(password, res.user);
+        saveSession(res.access_token, res.user);
+        showToast("E2EE Keys unlocked! Entering Momentum Dashboard...", "success");
+        setTimeout(() => (window.location.href = "/candidate"), 450);
+      } catch (err) {
+        showToast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "⚡ Sign In & Unlock E2EE Keys";
+      }
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin(document.getElementById("login-email").value, document.getElementById("login-password").value);
+    });
+
+    document.getElementById("demo-fill-btn").addEventListener("click", () => {
+      document.getElementById("login-email").value = "hamza@candidate.pk";
+      document.getElementById("login-password").value = "Candidate@2026";
+      doLogin("hamza@candidate.pk", "Candidate@2026");
+    });
+
+    regForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("reg-btn");
+      btn.disabled = true;
+      btn.textContent = "Generating ECDH P-256 Keypair...";
+      try {
+        const password = document.getElementById("reg-password").value;
+        const bundle = await generateUserE2EEBundle(password);
+        const salMin = Number(document.getElementById("reg-sal-min").value || 350000);
+        const res = await apiRequest("/api/auth/candidate/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("reg-name").value,
+            email: document.getElementById("reg-email").value,
+            password,
+            headline: document.getElementById("reg-headline").value,
+            work_mode: document.getElementById("reg-mode").value,
+            salary_min: salMin,
+            salary_max: salMin + 180000,
+            experience_years: Number(document.getElementById("reg-exp").value || 3),
+            skills: [...picked],
+            ...bundle,
+          }),
+        });
+        saveSession(res.access_token, res.user);
+        showToast("Encrypted profile created! +50 XP", "success");
+        setTimeout(() => (window.location.href = "/candidate"), 450);
+      } catch (err) {
+        showToast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "🔐 Generate E2EE Keys & Launch Dashboard";
+      }
+    });
+  </script>
+</body>
+</html>

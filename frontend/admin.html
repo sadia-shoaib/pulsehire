@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Management Console — PulseHire</title>
+  <link rel="stylesheet" href="/static/css/neon.css" />
+</head>
+<body class="theme-amber">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-orb">⚡</span>
+        <span>Pulse<span class="text-gradient-amber">Hire</span></span>
+        <span class="pill pill-amber" style="font-size:0.7rem;">ADMIN CONSOLE</span>
+      </a>
+      <div class="nav-links">
+        <span class="pill pill-emerald">🛡️ Governance Active</span>
+        <span id="admin-name-pill" class="pill">Admin</span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container dash-shell">
+    <section class="hud-bar">
+      <div class="glass-card kpi-card amber">
+        <div class="kpi-label">Total Accounts</div>
+        <div class="kpi-val text-gradient-amber" id="adm-users">0</div>
+        <div class="kpi-sub" id="adm-roles-sub">0 candidates • 0 recruiters</div>
+      </div>
+      <div class="glass-card kpi-card magenta">
+        <div class="kpi-label">Pending Verifications</div>
+        <div class="kpi-val text-gradient-magenta" id="adm-pending">0</div>
+        <div class="kpi-sub">Recruiter badges awaiting review</div>
+      </div>
+      <div class="glass-card kpi-card">
+        <div class="kpi-label">Active Market Jobs</div>
+        <div class="kpi-val text-gradient-cyan" id="adm-jobs">0</div>
+        <div class="kpi-sub" id="adm-apps-sub">0 applications tracked</div>
+      </div>
+      <div class="glass-card kpi-card emerald">
+        <div class="kpi-label">Zero-Knowledge Packets</div>
+        <div class="kpi-val" style="color:var(--neon-emerald);" id="adm-e2ee">0</div>
+        <div class="kpi-sub" id="adm-fit-sub">Avg pipeline fit --%</div>
+      </div>
+    </section>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="telemetry">📊 Telemetry &amp; Audit</button>
+      <button class="tab-btn" data-tab="users">👥 Users &amp; Recruiter Verification</button>
+      <button class="tab-btn" data-tab="jobs">💼 Job Marketplace Moderation</button>
+      <button class="tab-btn" data-tab="engine">🎛️ Fit Engine &amp; E2EE Inspector</button>
+    </div>
+
+    <!-- TAB 1: Telemetry & Audit -->
+    <section id="tab-telemetry">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+        <div class="glass-card neon-border-amber" style="padding:22px;">
+          <h3 style="font-size:1.1rem; margin-bottom:14px;">📈 Platform Pipeline Funnel</h3>
+          <div id="funnel-bars" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+        <div class="glass-card" style="padding:22px;">
+          <h3 style="font-size:1.1rem; margin-bottom:14px;">📜 Live Security &amp; Operations Audit Log</h3>
+          <div id="audit-feed" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Users & Verification -->
+    <section id="tab-users" class="hidden">
+      <div class="glass-card" style="padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <h3>User &amp; Recruiter Access Governance</h3>
+          <select id="user-role-filter" style="width:180px;">
+            <option value="">All Roles</option>
+            <option value="recruiter">Recruiters</option>
+            <option value="candidate">Candidates</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name &amp; Email</th>
+                <th>Role</th>
+                <th>Company / Location</th>
+                <th>E2EE Keys</th>
+                <th>Status</th>
+                <th>Admin Controls</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Jobs Moderation -->
+    <section id="tab-jobs" class="hidden">
+      <div class="glass-card" style="padding:20px;">
+        <h3 style="margin-bottom:14px;">Marketplace Listings Moderation</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Role &amp; Company</th>
+                <th>Recruiter</th>
+                <th>Comp Band</th>
+                <th>Applicants</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Fit Engine & E2EE Inspector -->
+    <section id="tab-engine" class="hidden">
+      <div style="display:grid; grid-template-columns:0.9fr 1.1fr; gap:18px;">
+        <div class="glass-card neon-border-amber" style="padding:22px;">
+          <h3 style="font-size:1.15rem; margin-bottom:6px;">🎛️ Best-Fit Algorithm Weights</h3>
+          <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:18px;">
+            Tune how PulseHire scores Candidate ↔ Role compatibility across the entire marketplace.
+          </p>
+          <div class="field">
+            <label>Technical Skills Match: <strong id="w-skills-val">45</strong></label>
+            <input type="range" id="w-skills" min="0" max="100" value="45" />
+          </div>
+          <div class="field">
+            <label>Salary Band Alignment: <strong id="w-salary-val">20</strong></label>
+            <input type="range" id="w-salary" min="0" max="100" value="20" />
+          </div>
+          <div class="field">
+            <label>Work Mode / Remote Fit: <strong id="w-mode-val">20</strong></label>
+            <input type="range" id="w-mode" min="0" max="100" value="20" />
+          </div>
+          <div class="field">
+            <label>Experience Alignment: <strong id="w-exp-val">15</strong></label>
+            <input type="range" id="w-exp" min="0" max="100" value="15" />
+          </div>
+          <button id="save-weights-btn" class="btn btn-amber" style="width:100%; margin-top:8px;">Save Algorithm Weights</button>
+        </div>
+
+        <div class="glass-card neon-border-emerald" style="padding:22px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:1.15rem;">🔐 Zero-Knowledge E2EE Ciphertext Inspector</h3>
+            <span class="pill pill-emerald">ZERO PLAINTEXT</span>
+          </div>
+          <p style="font-size:0.83rem; color:var(--text-secondary); margin-bottom:14px;">
+            Admins can audit message metadata and encryption algorithms without ever accessing message plaintext.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sender → Recipient</th>
+                  <th>Cipher / IV</th>
+                  <th>Ciphertext Payload</th>
+                </tr>
+              </thead>
+              <tbody id="cipher-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>

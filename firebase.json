@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "public": "frontend",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "cleanUrls": true,
+    "rewrites": [
+      { "source": "/api/**", "function": { "functionId": "api" } },
+      { "source": "/static/**", "function": { "functionId": "api" } }
+    ]
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "python313",
+    "ignore": ["venv", "**/__pycache__", "**/*.pyc", ".gitignore"],
+    "predeploy": ["python scripts/prepare_functions.py"]
+  }
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recruiter Login — PulseHire</title>
+  <link rel="stylesheet" href="/static/css/neon.css" />
+  <style>
+    .auth-wrap {
+      min-height: calc(100vh - 76px);
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+    .auth-card {
+      width: min(520px, 100%);
+      padding: 30px;
+    }
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      background: rgba(6, 9, 20, 0.85);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 18px 0 22px;
+    }
+    .auth-switch button {
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-switch button.active {
+      background: rgba(255, 43, 214, 0.18);
+      color: #ff6be4;
+      box-shadow: inset 0 0 0 1px rgba(255, 43, 214, 0.4);
+    }
+  </style>
+</head>
+<body class="theme-magenta">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-orb">⚡</span>
+        <span>Pulse<span class="text-gradient-magenta">Hire</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/login/candidate" class="btn btn-ghost btn-sm">Candidate Login →</a>
+        <a href="/login/admin" class="btn btn-ghost btn-sm">Admin Portal →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="glass-card neon-border-magenta auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="pill pill-magenta">RECRUITER PORTAL</span>
+        <span class="pill pill-emerald">🔐 E2EE Connect</span>
+      </div>
+      <h1 style="font-size:1.75rem; margin-top:12px;">Talent Fit Command</h1>
+      <p style="color:var(--text-secondary); font-size:0.88rem;">
+        Dedicated portal for hiring teams to rank best-fit talent &amp; message securely.
+      </p>
+
+      <div class="auth-switch">
+        <button type="button" id="mode-login" class="active">Recruiter Sign In</button>
+        <button type="button" id="mode-register">Register Recruiter</button>
+      </div>
+
+      <form id="login-form">
+        <div class="field">
+          <label>Recruiter Email</label>
+          <input type="email" id="login-email" required placeholder="zainab@recruiter.pk" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-magenta" style="width:100%; margin-top:6px;" id="login-btn">
+          🎯 Sign In to Recruiter Hub
+        </button>
+
+        <div style="margin-top:16px; padding:12px; border-radius:12px; background:rgba(255,43,214,0.06); border:1px dashed rgba(255,43,214,0.3); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="font-size:0.78rem; color:var(--text-secondary);">
+            <strong>Demo Recruiter (Zainab Khan — Systems Ltd):</strong><br />
+            <span class="mono">zainab@recruiter.pk</span> / <span class="mono">Recruiter@2026</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="demo-fill-btn">Quick Demo Login</button>
+        </div>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Your Name</label>
+            <input type="text" id="reg-name" required placeholder="Sana Qureshi" />
+          </div>
+          <div class="field">
+            <label>Company Name</label>
+            <input type="text" id="reg-company" required placeholder="Systems Limited" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Work Email</label>
+            <input type="email" id="reg-email" required placeholder="sana@systemsltd.pk" />
+          </div>
+          <div class="field">
+            <label>Password (min 6 chars)</label>
+            <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Hiring Focus / Title</label>
+          <input type="text" id="reg-headline" placeholder="Lead Technical Recruiter — AI & Cloud" />
+        </div>
+        <button type="submit" class="btn btn-magenta" style="width:100%;" id="reg-btn">
+          🔐 Generate E2EE Keys &amp; Open Recruiter Hub
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import { apiRequest, saveSession, showToast } from "/static/js/api.js";
+    import { generateUserE2EEBundle, unlockUserKeys } from "/static/js/crypto.js";
+
+    const loginForm = document.getElementById("login-form");
+    const regForm = document.getElementById("register-form");
+    const btnLoginMode = document.getElementById("mode-login");
+    const btnRegMode = document.getElementById("mode-register");
+
+    btnLoginMode.onclick = () => {
+      btnLoginMode.classList.add("active");
+      btnRegMode.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      regForm.classList.add("hidden");
+    };
+    btnRegMode.onclick = () => {
+      btnRegMode.classList.add("active");
+      btnLoginMode.classList.remove("active");
+      regForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    };
+
+    async function doLogin(email, password) {
+      const btn = document.getElementById("login-btn");
+      btn.disabled = true;
+      btn.textContent = "Unlocking E2EE Keys...";
+      try {
+        const res = await apiRequest("/api/auth/recruiter/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        await unlockUserKeys(password, res.user);
+        saveSession(res.access_token, res.user);
+        showToast("Welcome back! Entering Recruiter Hub...", "success");
+        setTimeout(() => (window.location.href = "/recruiter"), 450);
+      } catch (err) {
+        showToast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "🎯 Sign In to Recruiter Hub";
+      }
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin(document.getElementById("login-email").value, document.getElementById("login-password").value);
+    });
+
+    document.getElementById("demo-fill-btn").addEventListener("click", () => {
+      document.getElementById("login-email").value = "zainab@recruiter.pk";
+      document.getElementById("login-password").value = "Recruiter@2026";
+      doLogin("zainab@recruiter.pk", "Recruiter@2026");
+    });
+
+    regForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("reg-btn");
+      btn.disabled = true;
+      btn.textContent = "Generating ECDH P-256 Keypair...";
+      try {
+        const password = document.getElementById("reg-password").value;
+        const bundle = await generateUserE2EEBundle(password);
+        const res = await apiRequest("/api/auth/recruiter/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("reg-name").value,
+            company: document.getElementById("reg-company").value,
+            email: document.getElementById("reg-email").value,
+            password,
+            headline: document.getElementById("reg-headline").value,
+            skills: ["Python", "JavaScript", "System Design"],
+            ...bundle,
+          }),
+        });
+        saveSession(res.access_token, res.user);
+        showToast("Recruiter E2EE account created!", "success");
+        setTimeout(() => (window.location.href = "/recruiter"), 450);
+      } catch (err) {
+        showToast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "🔐 Generate E2EE Keys & Open Recruiter Hub";
+      }
+    });
+  </script>
+</body>
+</html>

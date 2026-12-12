@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal Login — PulseHire</title>
+  <link rel="stylesheet" href="/static/css/neon.css" />
+  <style>
+    .auth-wrap {
+      min-height: calc(100vh - 76px);
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+    .auth-card {
+      width: min(470px, 100%);
+      padding: 32px;
+    }
+  </style>
+</head>
+<body class="theme-amber">
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-orb">⚡</span>
+        <span>Pulse<span class="text-gradient-amber">Hire</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/login/candidate" class="btn btn-ghost btn-sm">Candidate Login →</a>
+        <a href="/login/recruiter" class="btn btn-ghost btn-sm">Recruiter Login →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="glass-card neon-border-amber auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="pill pill-amber">ADMIN SECURITY GATEWAY</span>
+        <span class="pill pill-crimson">ROLE-LOCKED</span>
+      </div>
+      <h1 style="font-size:1.75rem; margin-top:14px;">Platform Operations Console</h1>
+      <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:22px;">
+        Restricted administrative access for recruiter verification, market moderation, and matching weight governance.
+      </p>
+
+      <form id="admin-login-form">
+        <div class="field">
+          <label>Administrator Email</label>
+          <input type="email" id="admin-email" required placeholder="admin@pulsehire.pk" />
+        </div>
+        <div class="field">
+          <label>Security Passphrase</label>
+          <input type="password" id="admin-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-amber" style="width:100%; margin-top:8px;" id="admin-login-btn">
+          🛡️ Authenticate Admin Session
+        </button>
+
+        <div style="margin-top:18px; padding:12px; border-radius:12px; background:rgba(255,170,0,0.06); border:1px dashed rgba(255,170,0,0.32); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="font-size:0.78rem; color:var(--text-secondary);">
+            <strong>Demo Admin (Tariq Mehmood):</strong><br />
+            <span class="mono">admin@pulsehire.pk</span> / <span class="mono">Admin@2026</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="demo-admin-btn">Quick Admin Login</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import { apiRequest, saveSession, showToast } from "/static/js/api.js";
+
+    async function doAdminLogin(email, password) {
+      const btn = document.getElementById("admin-login-btn");
+      btn.disabled = true;
+      btn.textContent = "Verifying Admin Clearance...";
+      try {
+        const res = await apiRequest("/api/auth/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        saveSession(res.access_token, res.user);
+        showToast("Admin clearance granted.", "success");
+        setTimeout(() => (window.location.href = "/admin"), 400);
+      } catch (err) {
+        showToast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "🛡️ Authenticate Admin Session";
+      }
+    }
+
+    document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      doAdminLogin(
+        document.getElementById("admin-email").value,
+        document.getElementById("admin-password").value
+      );
+    });
+
+    document.getElementById("demo-admin-btn").addEventListener("click", () => {
+      document.getElementById("admin-email").value = "admin@pulsehire.pk";
+      document.getElementById("admin-password").value = "Admin@2026";
+      doAdminLogin("admin@pulsehire.pk", "Admin@2026");
+    });
+  </script>
+</body>
+</html>
